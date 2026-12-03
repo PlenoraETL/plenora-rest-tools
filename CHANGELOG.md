@@ -4,7 +4,7 @@ Le modifiche che cambiano il comportamento osservabile, l'API pubblica o la
 politica delle dipendenze. La versione dei manifest resta quella dell'ultima
 release finché una release non viene preparata.
 
-## Non rilasciato
+## 0.6.0 (2026-12-03)
 
 - Lotto libreria: i test Rust stanno in file figli `*_tests.rs` sotto `#[cfg(test)]` (34 moduli
   inline spostati; gate `check_test_layout.py`); i controlli su `max_attempts` e sul timeout di
