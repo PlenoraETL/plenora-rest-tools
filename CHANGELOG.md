@@ -6,6 +6,10 @@ release finché una release non viene preparata.
 
 ## Non rilasciato
 
+- Lotto libreria: i test Rust stanno in file figli `*_tests.rs` sotto `#[cfg(test)]` (34 moduli
+  inline spostati; gate `check_test_layout.py`); i controlli su `max_attempts` e sul timeout di
+  cancellazione del polling si fanno una volta nell'ammissione della configurazione, non più
+  ripetuti dentro l'operazione.
 - Dipendenze: url 2.5.9 (RUSTSEC, stack overflow in `Url::origin()`), cookie 0.18.3
   (RUSTSEC, nonce ripetuti dopo fork), form_urlencoded 1.2.3, pin-project-lite 0.2.19
   (0.2.17 ritirata); riferimenti della politica comune aggiornati, via le due eccezioni

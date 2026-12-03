@@ -24,6 +24,7 @@ ANTI_PANIC = ('unwrap_used', 'expect_used', 'panic', 'indexing_slicing', 'unreac
 # Comandi statici: nessuna build, rete o misura sostituita da uno snapshot.
 STATIC = [
     ['check_python_version.py'],
+    ['check_test_layout.py'],
     ['check_comments.py'],
     ['check_docs.py'],
     ['check_packages.py'],

@@ -282,12 +282,8 @@ impl Engine {
         credential_scope: &CredentialScope,
         metrics: &mut ExecutionMetrics,
     ) -> Result<PollCompletion, EngineError> {
-        if polling.max_attempts == 0 {
-            remove_active_job(&active_key);
-            return Err(EngineError::InvalidInput(ErrorDetail::from(
-                "polling max_attempts must be greater than zero",
-            )));
-        }
+        // `max_attempts`, intervals and the cancel timeout were admitted once by
+        // `validate_execution_configuration` before any request was sent.
         let poll_started = Instant::now();
         let budget = polling.max_wait_ms.map(crate::temporal::millis);
         // `max_wait_ms` is a hard bound: it caps the backoff sleep *and* the
@@ -423,11 +419,6 @@ impl Engine {
         job_id: Option<&Value>,
         credential_scope: &CredentialScope,
     ) -> Result<ActiveRemoteCancel, EngineError> {
-        if cancel.timeout_ms == 0 {
-            return Err(EngineError::InvalidInput(ErrorDetail::from(
-                "polling cancel timeout_ms must be greater than zero",
-            )));
-        }
         let target = match cancel.url_template.as_deref() {
             Some(template) => {
                 let rendered = render_poll_template_from_base(template, poll_url, job_id)?;
