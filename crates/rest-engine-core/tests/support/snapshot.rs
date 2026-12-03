@@ -55,7 +55,52 @@ fn assert_observation(id: &str, mut actual: serde_json::Value, mut expected: ser
             *version = serde_json::json!("<workspace-version>");
         }
     }
-    assert_eq!(actual, expected, "observed baseline: {id}");
+    // A case whose outcome depends on scheduling declares every admissible
+    // observation as {"either": [...]}: cancellation or deadline signalled
+    // when only blocking file operations remain may be observed only after
+    // the download completed (docs/limiti.md).
+    let admissible = match expected.get("either") {
+        Some(serde_json::Value::Array(alternatives))
+            if expected.as_object().is_some_and(|object| object.len() == 1)
+                && !alternatives.is_empty() =>
+        {
+            alternatives.clone()
+        }
+        _ => vec![expected],
+    };
+    assert!(
+        admissible.contains(&actual),
+        "observed baseline: {id}: {actual} not among {admissible:?}"
+    );
+}
+
+#[test]
+fn oracle_accepts_each_declared_alternative_and_nothing_else() {
+    let cancelled = serde_json::json!({"status": "failed", "errors": [{"code": "CANCELLED"}]});
+    let completed = serde_json::json!({"status": "success", "errors": []});
+    let either = serde_json::json!({"either": [cancelled, completed]});
+    assert_observation("control-Finalize-cancel", cancelled.clone(), either.clone());
+    assert_observation("control-Finalize-cancel", completed, either.clone());
+    let third = serde_json::json!({"status": "failed", "errors": [{"code": "TIMEOUT"}]});
+    let outcome = std::panic::catch_unwind(|| {
+        assert_observation("control-Finalize-cancel", third, either.clone())
+    });
+    assert!(outcome.is_err());
+    // Only the exact one-key shape declares alternatives; anything else is a value.
+    let shaped = serde_json::json!({"either": [cancelled.clone()], "note": 1});
+    let outcome = std::panic::catch_unwind(|| {
+        assert_observation("control-Finalize-cancel", cancelled.clone(), shaped.clone())
+    });
+    assert!(outcome.is_err());
+    assert_observation("control-Finalize-cancel", shaped.clone(), shaped);
+    let outcome = std::panic::catch_unwind(|| {
+        assert_observation(
+            "control-Finalize-cancel",
+            cancelled,
+            serde_json::json!({"either": []}),
+        )
+    });
+    assert!(outcome.is_err());
 }
 
 #[test]

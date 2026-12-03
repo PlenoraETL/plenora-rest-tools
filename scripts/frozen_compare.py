@@ -27,8 +27,21 @@ def assert_observation(identity, actual, expected):
             if not isinstance(value[envelope]["component_version"], str):
                 raise AssertionError("component_version must be a string")
             value[envelope]["component_version"] = "<workspace-version>"
-    if actual != expected:
+    if actual not in alternatives(expected):
         raise AssertionError(f"observed baseline: {identity}")
+
+
+def alternatives(expected):
+    """The admissible observations of a case: itself, or those an {"either": [...]} declares.
+
+    A case whose outcome depends on scheduling (cancellation or deadline
+    signalled when only blocking file operations remain) lists every
+    observation it admits; the shape is exactly one key with a non-empty list.
+    """
+    if (isinstance(expected, dict) and list(expected) == ["either"]
+            and isinstance(expected["either"], list) and expected["either"]):
+        return expected["either"]
+    return [expected]
 
 
 def assert_inventory(actual, expected):

@@ -118,6 +118,14 @@ motivo. Sono gli unici.
   processi non fidati ([architettura](architecture.md#artifact-e-streaming)).
 - **SHA-256 della sorgente di un upload**: ricalcolato a fine trasferimento,
   rileva una modifica ma non una modifica annullata prima del ricalcolo.
+- **Controllo cooperativo nella regione finale di un download**: una
+  cancellazione o una deadline segnalate quando restano solo operazioni di file
+  (scrittura, flush, finalizzazione, pubblicazione, rinomina, pulizia) sono
+  osservate al primo punto di sospensione; se le operazioni completano prima,
+  l'esito è `success` con il payload pubblicato integro, altrimenti
+  `CANCELLED`/`TIMEOUT` con la pulizia dello staging. Il contratto
+  dell'artefatto copre entrambi gli esiti e le prove congelate li dichiarano
+  (`"either"` in `tests/frozen/0.4.0/observed.json`).
 - **Fase di un upload interrotto**: un timeout durante un upload Ã¨ riportato
   con fase `read` (il trasporto non distingue l'invio del body dall'attesa
   della risposta); remote_effect resta `unknown` e il retry non Ã¨ mai

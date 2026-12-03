@@ -639,72 +639,140 @@
       "status": "failed"
     },
     "control-Cleanup-cancel": {
-      "errors": [
+      "either": [
         {
-          "category": "cancelled",
-          "code": "CANCELLED",
-          "details": {},
-          "message": "REST execution was cancelled",
-          "phase": "cleanup",
-          "remote_effect": "unknown",
-          "retry": {
-            "kind": "quarantine"
-          }
+          "errors": [
+            {
+              "category": "cancelled",
+              "code": "CANCELLED",
+              "details": {},
+              "message": "REST execution was cancelled",
+              "phase": "cleanup",
+              "remote_effect": "unknown",
+              "retry": {
+                "kind": "quarantine"
+              }
+            }
+          ],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 0,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 0,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "type": "none"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "failed"
+        },
+        {
+          "errors": [],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 11,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 1,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "artifact_reference": "sha256:4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93",
+            "bytes_transferred": 11,
+            "checksum": {
+              "algorithm": "sha256",
+              "value": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+            },
+            "direction": "download",
+            "media_type": "application/json",
+            "type": "file"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "success"
         }
-      ],
-      "metrics": {
-        "auth_requests": 0,
-        "bytes_downloaded": 0,
-        "bytes_uploaded": 0,
-        "cache_hits": 0,
-        "cache_revalidations": 0,
-        "input_records": 0,
-        "output_records": 0,
-        "poll_requests": 0,
-        "rate_limit_wait_ms": 0,
-        "requests": 1,
-        "retries": 0
-      },
-      "output": {
-        "type": "none"
-      },
-      "responses": [],
-      "schema_version": 1,
-      "status": "failed"
+      ]
     },
     "control-Cleanup-deadline": {
-      "errors": [
+      "either": [
         {
-          "category": "timeout",
-          "code": "TIMEOUT",
-          "details": {},
-          "message": "REST execution timed out",
-          "phase": "read",
-          "remote_effect": "unknown",
-          "retry": {
-            "kind": "quarantine"
-          }
+          "errors": [
+            {
+              "category": "timeout",
+              "code": "TIMEOUT",
+              "details": {},
+              "message": "REST execution timed out",
+              "phase": "read",
+              "remote_effect": "unknown",
+              "retry": {
+                "kind": "quarantine"
+              }
+            }
+          ],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 0,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 0,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "type": "none"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "failed"
+        },
+        {
+          "errors": [],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 11,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 1,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "artifact_reference": "sha256:4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93",
+            "bytes_transferred": 11,
+            "checksum": {
+              "algorithm": "sha256",
+              "value": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+            },
+            "direction": "download",
+            "media_type": "application/json",
+            "type": "file"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "success"
         }
-      ],
-      "metrics": {
-        "auth_requests": 0,
-        "bytes_downloaded": 0,
-        "bytes_uploaded": 0,
-        "cache_hits": 0,
-        "cache_revalidations": 0,
-        "input_records": 0,
-        "output_records": 0,
-        "poll_requests": 0,
-        "rate_limit_wait_ms": 0,
-        "requests": 1,
-        "retries": 0
-      },
-      "output": {
-        "type": "none"
-      },
-      "responses": [],
-      "schema_version": 1,
-      "status": "failed"
+      ]
     },
     "control-Cookie-cancel": {
       "errors": [
@@ -775,140 +843,276 @@
       "status": "failed"
     },
     "control-Finalize-cancel": {
-      "errors": [
+      "either": [
         {
-          "category": "cancelled",
-          "code": "CANCELLED",
-          "details": {},
-          "message": "REST execution was cancelled",
-          "phase": "cleanup",
-          "remote_effect": "unknown",
-          "retry": {
-            "kind": "quarantine"
-          }
+          "errors": [
+            {
+              "category": "cancelled",
+              "code": "CANCELLED",
+              "details": {},
+              "message": "REST execution was cancelled",
+              "phase": "cleanup",
+              "remote_effect": "unknown",
+              "retry": {
+                "kind": "quarantine"
+              }
+            }
+          ],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 0,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 0,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "type": "none"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "failed"
+        },
+        {
+          "errors": [],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 11,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 1,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "artifact_reference": "sha256:4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93",
+            "bytes_transferred": 11,
+            "checksum": {
+              "algorithm": "sha256",
+              "value": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+            },
+            "direction": "download",
+            "media_type": "application/json",
+            "type": "file"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "success"
         }
-      ],
-      "metrics": {
-        "auth_requests": 0,
-        "bytes_downloaded": 0,
-        "bytes_uploaded": 0,
-        "cache_hits": 0,
-        "cache_revalidations": 0,
-        "input_records": 0,
-        "output_records": 0,
-        "poll_requests": 0,
-        "rate_limit_wait_ms": 0,
-        "requests": 1,
-        "retries": 0
-      },
-      "output": {
-        "type": "none"
-      },
-      "responses": [],
-      "schema_version": 1,
-      "status": "failed"
+      ]
     },
     "control-Finalize-deadline": {
-      "errors": [
+      "either": [
         {
-          "category": "timeout",
-          "code": "TIMEOUT",
-          "details": {},
-          "message": "REST execution timed out",
-          "phase": "read",
-          "remote_effect": "unknown",
-          "retry": {
-            "kind": "quarantine"
-          }
+          "errors": [
+            {
+              "category": "timeout",
+              "code": "TIMEOUT",
+              "details": {},
+              "message": "REST execution timed out",
+              "phase": "read",
+              "remote_effect": "unknown",
+              "retry": {
+                "kind": "quarantine"
+              }
+            }
+          ],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 0,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 0,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "type": "none"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "failed"
+        },
+        {
+          "errors": [],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 11,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 1,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "artifact_reference": "sha256:4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93",
+            "bytes_transferred": 11,
+            "checksum": {
+              "algorithm": "sha256",
+              "value": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+            },
+            "direction": "download",
+            "media_type": "application/json",
+            "type": "file"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "success"
         }
-      ],
-      "metrics": {
-        "auth_requests": 0,
-        "bytes_downloaded": 0,
-        "bytes_uploaded": 0,
-        "cache_hits": 0,
-        "cache_revalidations": 0,
-        "input_records": 0,
-        "output_records": 0,
-        "poll_requests": 0,
-        "rate_limit_wait_ms": 0,
-        "requests": 1,
-        "retries": 0
-      },
-      "output": {
-        "type": "none"
-      },
-      "responses": [],
-      "schema_version": 1,
-      "status": "failed"
+      ]
     },
     "control-Flush-cancel": {
-      "errors": [
+      "either": [
         {
-          "category": "cancelled",
-          "code": "CANCELLED",
-          "details": {},
-          "message": "REST execution was cancelled",
-          "phase": "cleanup",
-          "remote_effect": "unknown",
-          "retry": {
-            "kind": "quarantine"
-          }
+          "errors": [
+            {
+              "category": "cancelled",
+              "code": "CANCELLED",
+              "details": {},
+              "message": "REST execution was cancelled",
+              "phase": "cleanup",
+              "remote_effect": "unknown",
+              "retry": {
+                "kind": "quarantine"
+              }
+            }
+          ],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 0,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 0,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "type": "none"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "failed"
+        },
+        {
+          "errors": [],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 11,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 1,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "artifact_reference": "sha256:4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93",
+            "bytes_transferred": 11,
+            "checksum": {
+              "algorithm": "sha256",
+              "value": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+            },
+            "direction": "download",
+            "media_type": "application/json",
+            "type": "file"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "success"
         }
-      ],
-      "metrics": {
-        "auth_requests": 0,
-        "bytes_downloaded": 0,
-        "bytes_uploaded": 0,
-        "cache_hits": 0,
-        "cache_revalidations": 0,
-        "input_records": 0,
-        "output_records": 0,
-        "poll_requests": 0,
-        "rate_limit_wait_ms": 0,
-        "requests": 1,
-        "retries": 0
-      },
-      "output": {
-        "type": "none"
-      },
-      "responses": [],
-      "schema_version": 1,
-      "status": "failed"
+      ]
     },
     "control-Flush-deadline": {
-      "errors": [
+      "either": [
         {
-          "category": "timeout",
-          "code": "TIMEOUT",
-          "details": {},
-          "message": "REST execution timed out",
-          "phase": "read",
-          "remote_effect": "unknown",
-          "retry": {
-            "kind": "quarantine"
-          }
+          "errors": [
+            {
+              "category": "timeout",
+              "code": "TIMEOUT",
+              "details": {},
+              "message": "REST execution timed out",
+              "phase": "read",
+              "remote_effect": "unknown",
+              "retry": {
+                "kind": "quarantine"
+              }
+            }
+          ],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 0,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 0,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "type": "none"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "failed"
+        },
+        {
+          "errors": [],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 11,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 1,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "artifact_reference": "sha256:4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93",
+            "bytes_transferred": 11,
+            "checksum": {
+              "algorithm": "sha256",
+              "value": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+            },
+            "direction": "download",
+            "media_type": "application/json",
+            "type": "file"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "success"
         }
-      ],
-      "metrics": {
-        "auth_requests": 0,
-        "bytes_downloaded": 0,
-        "bytes_uploaded": 0,
-        "cache_hits": 0,
-        "cache_revalidations": 0,
-        "input_records": 0,
-        "output_records": 0,
-        "poll_requests": 0,
-        "rate_limit_wait_ms": 0,
-        "requests": 1,
-        "retries": 0
-      },
-      "output": {
-        "type": "none"
-      },
-      "responses": [],
-      "schema_version": 1,
-      "status": "failed"
+      ]
     },
     "control-OAuth-cancel": {
       "errors": [
@@ -1333,208 +1537,412 @@
       "status": "failed"
     },
     "control-Publish-cancel": {
-      "errors": [
+      "either": [
         {
-          "category": "cancelled",
-          "code": "CANCELLED",
-          "details": {},
-          "message": "REST execution was cancelled",
-          "phase": "cleanup",
-          "remote_effect": "unknown",
-          "retry": {
-            "kind": "quarantine"
-          }
+          "errors": [
+            {
+              "category": "cancelled",
+              "code": "CANCELLED",
+              "details": {},
+              "message": "REST execution was cancelled",
+              "phase": "cleanup",
+              "remote_effect": "unknown",
+              "retry": {
+                "kind": "quarantine"
+              }
+            }
+          ],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 0,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 0,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "type": "none"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "failed"
+        },
+        {
+          "errors": [],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 11,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 1,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "artifact_reference": "sha256:4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93",
+            "bytes_transferred": 11,
+            "checksum": {
+              "algorithm": "sha256",
+              "value": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+            },
+            "direction": "download",
+            "media_type": "application/json",
+            "type": "file"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "success"
         }
-      ],
-      "metrics": {
-        "auth_requests": 0,
-        "bytes_downloaded": 0,
-        "bytes_uploaded": 0,
-        "cache_hits": 0,
-        "cache_revalidations": 0,
-        "input_records": 0,
-        "output_records": 0,
-        "poll_requests": 0,
-        "rate_limit_wait_ms": 0,
-        "requests": 1,
-        "retries": 0
-      },
-      "output": {
-        "type": "none"
-      },
-      "responses": [],
-      "schema_version": 1,
-      "status": "failed"
+      ]
     },
     "control-Publish-deadline": {
-      "errors": [
+      "either": [
         {
-          "category": "timeout",
-          "code": "TIMEOUT",
-          "details": {},
-          "message": "REST execution timed out",
-          "phase": "read",
-          "remote_effect": "unknown",
-          "retry": {
-            "kind": "quarantine"
-          }
+          "errors": [
+            {
+              "category": "timeout",
+              "code": "TIMEOUT",
+              "details": {},
+              "message": "REST execution timed out",
+              "phase": "read",
+              "remote_effect": "unknown",
+              "retry": {
+                "kind": "quarantine"
+              }
+            }
+          ],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 0,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 0,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "type": "none"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "failed"
+        },
+        {
+          "errors": [],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 11,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 1,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "artifact_reference": "sha256:4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93",
+            "bytes_transferred": 11,
+            "checksum": {
+              "algorithm": "sha256",
+              "value": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+            },
+            "direction": "download",
+            "media_type": "application/json",
+            "type": "file"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "success"
         }
-      ],
-      "metrics": {
-        "auth_requests": 0,
-        "bytes_downloaded": 0,
-        "bytes_uploaded": 0,
-        "cache_hits": 0,
-        "cache_revalidations": 0,
-        "input_records": 0,
-        "output_records": 0,
-        "poll_requests": 0,
-        "rate_limit_wait_ms": 0,
-        "requests": 1,
-        "retries": 0
-      },
-      "output": {
-        "type": "none"
-      },
-      "responses": [],
-      "schema_version": 1,
-      "status": "failed"
+      ]
     },
     "control-Rename-cancel": {
-      "errors": [
+      "either": [
         {
-          "category": "cancelled",
-          "code": "CANCELLED",
-          "details": {},
-          "message": "REST execution was cancelled",
-          "phase": "cleanup",
-          "remote_effect": "unknown",
-          "retry": {
-            "kind": "quarantine"
-          }
+          "errors": [
+            {
+              "category": "cancelled",
+              "code": "CANCELLED",
+              "details": {},
+              "message": "REST execution was cancelled",
+              "phase": "cleanup",
+              "remote_effect": "unknown",
+              "retry": {
+                "kind": "quarantine"
+              }
+            }
+          ],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 0,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 0,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "type": "none"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "failed"
+        },
+        {
+          "errors": [],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 11,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 1,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "artifact_reference": "sha256:4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93",
+            "bytes_transferred": 11,
+            "checksum": {
+              "algorithm": "sha256",
+              "value": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+            },
+            "direction": "download",
+            "media_type": "application/json",
+            "type": "file"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "success"
         }
-      ],
-      "metrics": {
-        "auth_requests": 0,
-        "bytes_downloaded": 0,
-        "bytes_uploaded": 0,
-        "cache_hits": 0,
-        "cache_revalidations": 0,
-        "input_records": 0,
-        "output_records": 0,
-        "poll_requests": 0,
-        "rate_limit_wait_ms": 0,
-        "requests": 1,
-        "retries": 0
-      },
-      "output": {
-        "type": "none"
-      },
-      "responses": [],
-      "schema_version": 1,
-      "status": "failed"
+      ]
     },
     "control-Rename-deadline": {
-      "errors": [
+      "either": [
         {
-          "category": "timeout",
-          "code": "TIMEOUT",
-          "details": {},
-          "message": "REST execution timed out",
-          "phase": "read",
-          "remote_effect": "unknown",
-          "retry": {
-            "kind": "quarantine"
-          }
+          "errors": [
+            {
+              "category": "timeout",
+              "code": "TIMEOUT",
+              "details": {},
+              "message": "REST execution timed out",
+              "phase": "read",
+              "remote_effect": "unknown",
+              "retry": {
+                "kind": "quarantine"
+              }
+            }
+          ],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 0,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 0,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "type": "none"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "failed"
+        },
+        {
+          "errors": [],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 11,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 1,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "artifact_reference": "sha256:4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93",
+            "bytes_transferred": 11,
+            "checksum": {
+              "algorithm": "sha256",
+              "value": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+            },
+            "direction": "download",
+            "media_type": "application/json",
+            "type": "file"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "success"
         }
-      ],
-      "metrics": {
-        "auth_requests": 0,
-        "bytes_downloaded": 0,
-        "bytes_uploaded": 0,
-        "cache_hits": 0,
-        "cache_revalidations": 0,
-        "input_records": 0,
-        "output_records": 0,
-        "poll_requests": 0,
-        "rate_limit_wait_ms": 0,
-        "requests": 1,
-        "retries": 0
-      },
-      "output": {
-        "type": "none"
-      },
-      "responses": [],
-      "schema_version": 1,
-      "status": "failed"
+      ]
     },
     "control-Write-cancel": {
-      "errors": [
+      "either": [
         {
-          "category": "cancelled",
-          "code": "CANCELLED",
-          "details": {},
-          "message": "REST execution was cancelled",
-          "phase": "cleanup",
-          "remote_effect": "unknown",
-          "retry": {
-            "kind": "quarantine"
-          }
+          "errors": [
+            {
+              "category": "cancelled",
+              "code": "CANCELLED",
+              "details": {},
+              "message": "REST execution was cancelled",
+              "phase": "cleanup",
+              "remote_effect": "unknown",
+              "retry": {
+                "kind": "quarantine"
+              }
+            }
+          ],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 0,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 0,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "type": "none"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "failed"
+        },
+        {
+          "errors": [],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 11,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 1,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "artifact_reference": "sha256:4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93",
+            "bytes_transferred": 11,
+            "checksum": {
+              "algorithm": "sha256",
+              "value": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+            },
+            "direction": "download",
+            "media_type": "application/json",
+            "type": "file"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "success"
         }
-      ],
-      "metrics": {
-        "auth_requests": 0,
-        "bytes_downloaded": 0,
-        "bytes_uploaded": 0,
-        "cache_hits": 0,
-        "cache_revalidations": 0,
-        "input_records": 0,
-        "output_records": 0,
-        "poll_requests": 0,
-        "rate_limit_wait_ms": 0,
-        "requests": 1,
-        "retries": 0
-      },
-      "output": {
-        "type": "none"
-      },
-      "responses": [],
-      "schema_version": 1,
-      "status": "failed"
+      ]
     },
     "control-Write-deadline": {
-      "errors": [
+      "either": [
         {
-          "category": "timeout",
-          "code": "TIMEOUT",
-          "details": {},
-          "message": "REST execution timed out",
-          "phase": "read",
-          "remote_effect": "unknown",
-          "retry": {
-            "kind": "quarantine"
-          }
+          "errors": [
+            {
+              "category": "timeout",
+              "code": "TIMEOUT",
+              "details": {},
+              "message": "REST execution timed out",
+              "phase": "read",
+              "remote_effect": "unknown",
+              "retry": {
+                "kind": "quarantine"
+              }
+            }
+          ],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 0,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 0,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "type": "none"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "failed"
+        },
+        {
+          "errors": [],
+          "metrics": {
+            "auth_requests": 0,
+            "bytes_downloaded": 11,
+            "bytes_uploaded": 0,
+            "cache_hits": 0,
+            "cache_revalidations": 0,
+            "input_records": 0,
+            "output_records": 1,
+            "poll_requests": 0,
+            "rate_limit_wait_ms": 0,
+            "requests": 1,
+            "retries": 0
+          },
+          "output": {
+            "artifact_reference": "sha256:4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93",
+            "bytes_transferred": 11,
+            "checksum": {
+              "algorithm": "sha256",
+              "value": "4062edaf750fb8074e7e83e0c9028c94e32468a8b6f1614774328ef045150f93"
+            },
+            "direction": "download",
+            "media_type": "application/json",
+            "type": "file"
+          },
+          "responses": [],
+          "schema_version": 1,
+          "status": "success"
         }
-      ],
-      "metrics": {
-        "auth_requests": 0,
-        "bytes_downloaded": 0,
-        "bytes_uploaded": 0,
-        "cache_hits": 0,
-        "cache_revalidations": 0,
-        "input_records": 0,
-        "output_records": 0,
-        "poll_requests": 0,
-        "rate_limit_wait_ms": 0,
-        "requests": 1,
-        "retries": 0
-      },
-      "output": {
-        "type": "none"
-      },
-      "responses": [],
-      "schema_version": 1,
-      "status": "failed"
+      ]
     },
     "control-artifacts-Cache-cancel": {
       "bytes": null,
