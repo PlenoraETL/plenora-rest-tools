@@ -387,17 +387,26 @@ def check_manifest(directory: Path) -> None:
             "adoption manifest must declare exactly one artifact per surface "
             f"{sorted(expected_by_surface)}, found {surfaces}"
         )
+    # Every surface is reported, so one run says every digest the manifest
+    # must carry: the digests are pins committed before the tag, obtained from
+    # the `riproducibile` job of lunghe.yml on the release commit.
+    mismatched = []
     for artifact in manifest["artifacts"]:
         surface = str(artifact["surface"])
         expected = expected_by_surface.get(surface)
         if expected is None:
             fail(f"unknown adoption manifest surface: {surface}")
         actual = str(artifact["digest"])
+        state = "match" if actual == expected else "MISMATCH"
+        print(f"{surface}: built {expected}; committed {actual}; {state}")
         if actual != expected:
-            fail(
-                f"adoption manifest digest mismatch for {surface}: "
-                f"expected {expected}, found {actual}"
-            )
+            mismatched.append(surface)
+    if mismatched:
+        fail(
+            "adoption manifest digests differ from the release artifacts for "
+            + ", ".join(mismatched)
+            + ": commit the built digests, then tag"
+        )
     print("adoption manifest digests match the release artifacts")
 
 

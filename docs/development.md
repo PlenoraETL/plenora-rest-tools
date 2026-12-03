@@ -286,6 +286,15 @@ Lo script:
 - genera SHA256SUMS;
 - confronta i digest con adoption-manifest.json.
 
+I digest del manifesto sono pin della release, committati prima del tag. Il
+commit che prepara la release (versione, CHANGELOG datato, lock) non li conosce
+ancora: la campagna `Campagne lunghe` con l'ingresso `riproducibile` esegue su
+quel commit la build doppia e riferisce, per ogni superficie, il digest
+costruito e quello committato. Si copiano i digest costruiti nel manifesto, si
+committa e si spinge il tag su quel commit. Una release con digest diversi si
+ferma nel job `release GitHub riproducibile` elencando tutte le superfici
+diverse, prima di attestare e pubblicare.
+
 adoption-manifest.json registra i digest degli artefatti riproducibili
 costruiti nell'immagine Linux fissata per digest (crate, wheel manylinux e
 binario CLI Linux). Il binario Linux Ã¨ costruito nello stesso stage di crate e

@@ -11,6 +11,28 @@ env:
   CARGO_TERM_COLOR: always
   NIGHTLY: nightly-2026-07-21
 jobs:
+  riproducibile:
+    name: build doppia riproducibile e digest del manifesto
+    if: ${{ inputs.riproducibile }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version-file: '.python-version'
+    - name: Due build confrontate, SBOM e SHA256SUMS (senza il confronto col manifesto)
+      shell: pwsh
+      run: ./scripts/release.ps1 -SkipManifestCheck
+    - name: Digest del manifesto di adozione, costruiti e committati
+      continue-on-error: true
+      run: python3 scripts/release.py check-manifest .release/repro-a | tee -a "$GITHUB_STEP_SUMMARY"
+    - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      with:
+        name: riproducibile-${{ github.run_id }}
+        path: dist/
+        if-no-files-found: error
+        retention-days: 30
   campagna:
     name: campagna operativa ${{ inputs.phase }}
     if: ${{ inputs.campagna }}
@@ -142,3 +164,7 @@ jobs:
         description: Secondi di campagna fuzz per target
         type: string
         default: '3600'
+      riproducibile:
+        description: Build doppia riproducibile su questo commit, con i digest attesi dal manifesto di adozione
+        type: boolean
+        default: false
