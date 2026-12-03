@@ -25,7 +25,7 @@ class PythonPolicyTests(unittest.TestCase):
         for name, old, new in (
             ("pyproject.toml", ">=3.14", ">=3.13"),
             ("crates/rest-engine-python/Cargo.toml", "abi3-py314", "abi3-py313"),
-            (".github/workflows/verify.yml", "python-version-file: '.python-version'", "python-version: '3.14'"),
+            (".github/workflows/ci.yml", "python-version-file: '.python-version'", "python-version: '3.14'"),
             ("scripts/test_wheel.ps1", "cp314", "cp313"),
             ("Dockerfile.release", "cp314", "cp313"),
             ("README.md", "CPython 3.14", "CPython 3.13"),
