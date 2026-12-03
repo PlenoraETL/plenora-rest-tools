@@ -1,0 +1,301 @@
+name: Controlli settimanali
+concurrency:
+  group: notturno-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash --noprofile --norc -euo pipefail {0}
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_BUILD_JOBS: '4'
+  CARGO_INCREMENTAL: '0'
+  NIGHTLY: nightly-2026-07-21
+  CANDIDATE_SHA: ${{ inputs.candidate_sha || github.sha }}
+jobs:
+  coverage-rust:
+    name: coverage prodotto Rust
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ env.CANDIDATE_SHA }}
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version-file: '.python-version'
+    - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # 1.98.1
+      with:
+        toolchain: '1.98.1'
+        components: llvm-tools-preview
+    - name: cargo-llvm-cov 0.9.1
+      run: cargo +1.98.1 install cargo-llvm-cov --version 0.9.1 --locked
+    - name: Misura e rapporto
+      env:
+        RUST_COVERAGE_IGNORE: '(^|/)crates/(rest-engine-python|rest-campaign)/'
+      run: |
+        mkdir -p coverage/rust
+        cargo +1.98.1 llvm-cov --locked --workspace \
+          --json --summary-only \
+          --output-path coverage/rust/summary.json \
+          --ignore-filename-regex "$RUST_COVERAGE_IGNORE"
+        cargo +1.98.1 llvm-cov report \
+          --lcov --output-path coverage/rust/lcov.info \
+          --ignore-filename-regex "$RUST_COVERAGE_IGNORE"
+        cargo +1.98.1 llvm-cov report \
+          --html --output-dir coverage/rust/html \
+          --ignore-filename-regex "$RUST_COVERAGE_IGNORE"
+    - name: Budget coverage Rust
+      run: python3 scripts/check_coverage.py --summary coverage/rust/summary.json --surface rust_product
+    - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      if: always()
+      with:
+        name: coverage-rust
+        path: coverage/rust
+        if-no-files-found: error
+        retention-days: 14
+  coverage-python:
+    name: coverage SDK Python e binding nativo dal wheel
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ env.CANDIDATE_SHA }}
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version-file: '.python-version'
+    - name: Strumenti Python fissati
+      run: python -m pip install --disable-pip-version-check --no-cache-dir -r requirements-coverage.txt
+    - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # 1.98.1
+      with:
+        toolchain: '1.98.1'
+        components: llvm-tools-preview
+    - name: cargo-llvm-cov 0.9.1
+      run: cargo +1.98.1 install cargo-llvm-cov --version 0.9.1 --locked
+    - name: Wheel instrumentato e suite SDK
+      env:
+        RUSTUP_TOOLCHAIN: '1.98.1'
+      run: |
+        mkdir -p coverage/python-binding/dist coverage/python-sdk
+        source <(cargo llvm-cov show-env --sh)
+        cargo llvm-cov clean --workspace
+        python -m maturin build --locked --out coverage/python-binding/dist
+        python -m venv "$RUNNER_TEMP/sdk"
+        "$RUNNER_TEMP/sdk/bin/pip" install --disable-pip-version-check --no-cache-dir \
+          --no-deps coverage/python-binding/dist/*.whl
+        "$RUNNER_TEMP/sdk/bin/pip" install --disable-pip-version-check --no-cache-dir \
+          "$(grep '^coverage==' requirements-coverage.txt)"
+        export COVERAGE_FILE="$GITHUB_WORKSPACE/coverage/python-sdk/.coverage"
+        (cd "$RUNNER_TEMP" && "$RUNNER_TEMP/sdk/bin/python" \
+          "$GITHUB_WORKSPACE/scripts/cli_fixture.py" --build -- \
+          "$RUNNER_TEMP/sdk/bin/python" -m coverage run \
+          --branch --source=plenora_rest \
+          -m unittest discover -s "$GITHUB_WORKSPACE/python/tests" -v)
+        "$RUNNER_TEMP/sdk/bin/python" -m coverage json --pretty-print -o coverage/python-sdk/summary.json
+        "$RUNNER_TEMP/sdk/bin/python" -m coverage html -d coverage/python-sdk/html
+        cargo llvm-cov report -p plenora-rest-python \
+          --json --summary-only \
+          --output-path coverage/python-binding/summary.json
+        cargo llvm-cov report -p plenora-rest-python \
+          --lcov --output-path coverage/python-binding/lcov.info
+    - name: Budget coverage SDK Python
+      run: python3 scripts/check_coverage.py --summary coverage/python-sdk/summary.json --surface python_sdk
+    - name: Budget coverage binding nativo
+      run: python3 scripts/check_coverage.py --summary coverage/python-binding/summary.json --surface python_binding
+    - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      if: always()
+      with:
+        name: coverage-python
+        path: |
+          coverage/python-sdk
+          coverage/python-binding
+        if-no-files-found: error
+        retention-days: 14
+  fuzz-check:
+    name: fuzz target (fmt, check, corpus)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ env.CANDIDATE_SHA }}
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version-file: '.python-version'
+    - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # 1.98.1
+      with:
+        toolchain: ${{ env.NIGHTLY }}
+        components: rustfmt
+    - name: cargo fmt (fuzz)
+      run: cargo +"$NIGHTLY" fmt --manifest-path fuzz/Cargo.toml -- --check
+    - name: cargo check (fuzz)
+      run: cargo +"$NIGHTLY" check --manifest-path fuzz/Cargo.toml --locked --all-targets
+    - name: Il corpus seme coincide con il generatore
+      run: |
+        python3 fuzz/genera_corpus.py
+        git add --intent-to-add fuzz/corpus
+        git diff --exit-code -- fuzz/corpus
+  fuzz:
+    name: fuzz ${{ matrix.target }}
+    needs: fuzz-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+        - response_body
+        - json_path
+        - link_header
+        - remote_headers
+        - execution_request
+        - runtime_message
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ env.CANDIDATE_SHA }}
+    - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # 1.98.1
+      with:
+        toolchain: ${{ env.NIGHTLY }}
+    - name: cargo-fuzz 0.13.2
+      run: cargo +"$NIGHTLY" install cargo-fuzz --version 0.13.2 --locked
+    - name: Campagna di 600 secondi
+      env:
+        TARGET: ${{ matrix.target }}
+      run: |
+        mkdir -p "fuzz/corpus-lavoro/$TARGET" "fuzz/artifacts/$TARGET"
+        cargo +"$NIGHTLY" fuzz run "$TARGET" --fuzz-dir fuzz \
+          "fuzz/corpus-lavoro/$TARGET" "fuzz/corpus/$TARGET" -- \
+          -max_total_time=600 -timeout=30 -rss_limit_mb=2048 \
+          -artifact_prefix="fuzz/artifacts/$TARGET/" -print_final_stats=1
+    - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      if: failure()
+      with:
+        name: fuzz-${{ matrix.target }}
+        path: fuzz/artifacts/${{ matrix.target }}
+        if-no-files-found: ignore
+        retention-days: 30
+  audit:
+    name: avvisi, licenze e sorgenti delle dipendenze
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ env.CANDIDATE_SHA }}
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version-file: '.python-version'
+    - name: cargo-deny 0.18.6
+      run: cargo install cargo-deny --locked --version 0.18.6
+    - name: Esenzioni dagli avvisi ancora giustificate
+      run: python3 scripts/check_advisory_exemptions.py
+    - name: cargo deny sul workspace e sul fuzz
+      run: |
+        cargo deny --locked check advisories licenses sources bans
+        cargo deny --manifest-path fuzz/Cargo.toml --locked check advisories licenses sources bans
+    - name: Strumenti Python dei gate
+      run: |
+        python3 -m venv /tmp/audit
+        /tmp/audit/bin/pip install --disable-pip-version-check --no-cache-dir "pip-audit==2.9.0"
+        printf 'maturin==1.16.0\njsonschema==4.26.0\n' > /tmp/audit/requirements.txt
+        /tmp/audit/bin/pip-audit --strict --requirement /tmp/audit/requirements.txt
+  dipendenze:
+    name: politica comune delle dipendenze
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ env.CANDIDATE_SHA }}
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version-file: '.python-version'
+    - name: Pin e snapshot
+      run: python3 scripts/verifica_policy.py
+    - name: controlla_dipendenze.py
+      run: python3 .ci/plenora-dependencies/controlla_dipendenze.py --repo . --nome plenora-rest-tools --json "$RUNNER_TEMP/dipendenze-report.json"
+    - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      if: always()
+      with:
+        name: dependency-policy
+        path: ${{ runner.temp }}/dipendenze-report.json
+        if-no-files-found: error
+  campagna:
+    name: campagna operativa breve (smoke e load)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      CAMPAIGN_RUST_TOOLCHAIN: '1.98.1'
+      CAMPAIGN_HOST: github-actions ubuntu-latest
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ env.CANDIDATE_SHA }}
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version-file: '.python-version'
+    - name: Toolchain del gate
+      run: rustup toolchain install "$CAMPAIGN_RUST_TOOLCHAIN" --profile minimal
+    - name: Smoke 5 minuti e load 15 minuti
+      run: |
+        status=0
+        ./scripts/campaign.sh smoke --duration-min 5 || status=1
+        ./scripts/campaign.sh load --duration-min 15 || status=1
+        exit "$status"
+    - name: Riassunti
+      if: always()
+      run: |
+        shopt -s nullglob
+        for summary in campaign-out/*.md; do
+          cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+          echo >> "$GITHUB_STEP_SUMMARY"
+        done
+    - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      if: always()
+      with:
+        name: campaign-reports-${{ github.run_id }}
+        path: campaign-out/
+        if-no-files-found: error
+        retention-days: 90
+  segnali:
+    name: segnali del sistema operativo e guasti POSIX reali
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: ${{ env.CANDIDATE_SHA }}
+    - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+      with:
+        python-version-file: '.python-version'
+    - uses: dtolnay/rust-toolchain@6bed0761d98439e5a578e2877258200ad565ba87 # 1.98.1
+      with:
+        toolchain: '1.98.1'
+    - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2
+      with:
+        workspaces: '. -> target'
+    - name: CLI di debug
+      run: cargo build --locked -p plenora-rest-cli
+    - name: Segnali (primo e secondo) sulla console isolata
+      run: python3 scripts/frozen_signals.py --binary target/debug/plenora-rest
+    - name: Permessi e dimensione file POSIX, senza privilegi
+      run: python3 scripts/frozen_linux_io.py
+    - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      if: always()
+      with:
+        name: segnali-posix
+        path: target/frozen/
+        if-no-files-found: error
+        retention-days: 30
+'on':
+  schedule:
+  - cron: 43 2 * * 1
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      candidate_sha:
+        type: string
+        required: false

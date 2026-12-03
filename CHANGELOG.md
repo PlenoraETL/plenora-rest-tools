@@ -8,6 +8,20 @@ release finché una release non viene preparata.
 
 - Supporto limitato a Linux e Windows, con errore di compilazione altrove.
 - Copertura e campagne brevi automatiche; campagne operative lunghe su avvio manuale.
+- Processo di famiglia: un solo comando di qualifica
+  (`python scripts/qualifica.py --solo-verifica`, verbale JSON, gruppi `rust`,
+  `statici`, `windows`) con il piano in `scripts/piano_gate.py`; quattro
+  workflow (`ci.yml` su push e PR con qualifica, Windows e gate Docker;
+  `notturno.yml` settimanale con coverage, fuzz, audit, politica delle
+  dipendenze, campagna breve, segnali e guasti POSIX; `lunghe.yml` a richiesta;
+  `release.yml` dal tag con CI e controlli settimanali sul commit) al posto di
+  Verify, Coverage, Fuzz, Audit, Campaign e del vecchio Release. Tolti il runner
+  locale derivato dai workflow (`ci_locale.py`), `run_assurance.py`, gli
+  inventari derivati dai sorgenti (`check_assurance.py`) e le ricevute di
+  esecuzione delle prove congelate (`frozen_rust`, `frozen_sdk`, `frozen_vm`,
+  mutazioni mirate): la suite corrente e' la prova. Restano gli oracoli
+  (`tests/frozen/0.4.0`, `frozen_compare.py`, `frozen_proofs.py` per
+  `sources.json`), i segnali e i guasti POSIX reali come job settimanale.
 
 ## 0.5.0 (2026-11-15)
 

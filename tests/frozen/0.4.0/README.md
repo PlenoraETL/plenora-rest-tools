@@ -49,38 +49,18 @@ e le regressioni selezionate sono prove correnti solo quando la ricevuta passa.
 ```powershell
 python scripts/generate_frozen_retry.py --check
 python scripts/frozen_proofs.py --check --run-python
-python scripts/frozen_rust.py --check
 ```
 
-Per acquisire una baseline osservata, dopo revisione del cambiamento:
-
-```powershell
-python scripts/frozen_rust.py --record
-```
-
-`--record` esegue prima le asserzioni indipendenti e tutti i test selezionati;
-non aggiorna il corpus se una prova fallisce. `--check` confronta anche l'insieme
-esatto degli ID osservati: un caso tolto o aggiunto non è ignorato. I file di
-cattura rifiutano ID duplicati. Non basta che il processo termini con 0.
-
-Le ricevute in `target/frozen/` includono risultati individuali, commit, digest
-dei file locali e del modulo nativo. Skip, discovery vuota, risultati mancanti
-e test non eseguiti non qualificano la suite. I nuovi report in `campaign/reports` devono identificare il codice eseguito;
-la presenza nel repository non li promuove a qualifica del worktree.
-
-## Mutazioni
-
-```powershell
-python scripts/mutate_frozen_proofs.py
-python scripts/mutate_frozen_rust.py
-python scripts/mutate_frozen_sdk.py
-```
-
-Ogni runner verifica prima la baseline. Il runner Rust richiede un fallimento
-di asserzione, ripristina i byte originali in `finally` e ricompila/riesegue la
-prova ripristinata. Quello SDK ricostruisce anche il modulo nativo dopo il
-ripristino. Non eseguire altri test o build nello stesso worktree durante le
-mutazioni. Nessun runner esegue commit, push o operazioni GitHub.
+`observed.json` si confronta dai test stessi: `crates/rest-engine-core/tests`
+(snapshot), `python/tests/test_frozen_private.py` e `scripts/frozen_signals.py`
+leggono il caso atteso e lo confrontano con `scripts/frozen_compare.py`. Per
+acquisire di nuovo una baseline, dopo revisione del cambiamento, i test scrivono
+le osservazioni in `SEMPL_CAPTURE_DIR` (sotto `target/`), da cui si compone il
+file. Le ricevute di esecuzione (`frozen_rust`, `frozen_sdk`, `frozen_vm`) e le
+mutazioni mirate sono state tolte il 03/12/2026: la suite corrente e' la prova,
+e il verdetto lo da' `scripts/qualifica.py`. I report in `campaign/reports`
+devono identificare il codice eseguito; la presenza nel repository non li
+promuove a qualifica del worktree.
 
 ## Rami, clock e guasti
 
@@ -119,15 +99,6 @@ Su Windows usa Ctrl-Break/Ctrl-Break e Ctrl-C/Ctrl-Break; su Unix SIGINT/SIGTERM
 trattiene la risposta di cancellazione per verificare che il secondo segnale
 non tronchi la chiusura; poi verifica exit 130 e una sola cancellazione remota.
 
-Mutazioni aggiuntive, sempre da eseguire senza altre build nello stesso worktree:
-
-```powershell
-python scripts/mutate_frozen_rust.py --prefix branches-
-python scripts/mutate_frozen_signals.py
-python scripts/mutate_frozen_sdk.py --headers --surface sdk
-python scripts/mutate_frozen_sdk.py --headers --surface cli
-```
-
 ## Confini della qualifica
 
 ### Artefatti cancellati: regola portabile
@@ -148,12 +119,9 @@ esiti esatti in `observed.json`. I risultati grezzi restano sotto
 La divergenza Linux/Windows a Finalize-cancel era un difetto dell'atteso, non
 evidenza sufficiente di un difetto del prodotto.
 
-Il piano VM delega a `scripts/frozen_vm.py`: ogni coppia punto/controllo viene
-eseguita in un processo separato, così un assert non nasconde le coppie successive.
-Anche dopo errori/skip il runner prosegue con le altre prove e mutazioni,
-scrive ricevute sotto `target/frozen/linux/<run>/` e restituisce exit 1 se la
-raccolta non è interamente verde. Non riclassifica fallimenti come attesi-rossi.
-
+Segnali e guasti POSIX girano come job `segnali` dei controlli settimanali
+(`.github/workflows/notturno.yml`), su runner Linux senza privilegi; i risultati
+grezzi restano in `target/frozen/` come artefatto del job.
 Le prove coprono i punti elencati, non ogni condizione interna di ogni funzione.
 Restano fuori il censimento automatico dei rami non strumentati, tutte le
 combinazioni di stato/errore e qualifica Linux corrente.

@@ -128,47 +128,46 @@ abilita un modulo `doc(hidden)` non pubblico e fuori dal contratto pubblico. I d
 target che eseguono il motore riscrivono ogni URL in un loopback letterale
 che la configurazione di default rifiuta: nessuna connessione, nessun DNS.
 
-Il workflow Fuzz controlla formattazione e compilazione dei target e
-l'allineamento del corpus iniziale su ogni pull request e push a main; la
-campagna gira ogni settimana e su avvio manuale per 600 secondi a target di default,
-e sulle PR che toccano fuzz per 60 secondi a target. Un crash o un timeout rendono rosso
-il job e i reperti restano come artefatto. libFuzzer non gira su Windows MSVC:
+Il job `fuzz-check` dei controlli settimanali controlla formattazione e
+compilazione dei target e l'allineamento del corpus iniziale; il job `fuzz`
+esegue la campagna per 600 secondi a target, e `lunghe.yml` per la durata
+richiesta. Un crash o un timeout rendono rosso il job e i reperti restano come
+artefatto. libFuzzer non gira su Windows MSVC:
 in locale le campagne si lanciano su Linux.
 
 ## Gate completo
 
-Prima di un merge:
+Un solo comando, in locale e in CI:
 
-~~~powershell
-pwsh ./scripts/verify.ps1
+~~~sh
+python -m pip install -r scripts/assurance-requirements.txt -r requirements-coverage.txt
+python scripts/qualifica.py --solo-verifica
 ~~~
 
-Il gate costruisce ambienti self-contained e verifica:
+`scripts/qualifica.py` esegue il piano di `scripts/piano_gate.py`: `cargo fetch
+--locked`, rustfmt, Clippy con tutti i warning negati, Clippy anti-panic sulle
+librerie e sul binario CLI, `cargo test --workspace --locked`, rustdoc con i
+warning negati, il CLI di debug, la suite SDK sul wheel appena costruito in un
+venv fuori dall'albero (`scripts/sdk_offline.py`), ogni self-test
+`scripts/test_*.py` e i controlli statici (versione Python, commenti,
+documenti, pacchetti Cargo, esenzioni dagli avvisi, contratti, pin della
+politica delle dipendenze, oracolo dei retry, versione corrente). Conserva un
+verbale JSON e i log in `target/qualifica/` e raccoglie tutti i rossi prima di
+fermarsi; i gate che richiedono una toolchain nightly, Docker o una campagna
+sono dichiarati come rinvii ai workflow. `--gruppo rust|statici|windows`
+esegue una partizione; `--gate <nome>` un gate solo.
 
-1. cargo check dell'intero workspace con Rust 1.98.0 e Cargo.lock;
-2. JSON Schema Draft 2020-12, un corpus di istanze valide e non valide per ogni
-   schema, e coerenza delle superfici correnti;
-3. rustfmt;
-4. Clippy con tutti i warning negati;
-5. Clippy anti-panic sulle librerie e sul binario CLI;
-6. test unitari e black-box Rust;
-7. baseline breve di concorrenza, fault transitori e streaming;
-8. rustdoc dell'API con tutti i warning negati; plenora-rest-core dichiara
-   `#![deny(missing_docs)]`, quindi ogni elemento pubblico senza
-   documentazione ferma giÃ  la compilazione;
-9. build release della wheel;
-10. installazione e test dello SDK in un ambiente Python pulito;
-11. installazione della stessa wheel ABI3 su CPython 3.14.
-
-La baseline breve usa server locali e carichi deterministici. Non sostituisce
-la campagna finale di staging descritta nella roadmap.
-
-Il workflow Verify esegue lo stesso script su pull request, push a main e
-avvio manuale. Nello stesso workflow il job Windows esegue rustfmt, Clippy con
-`-D warnings`, il Clippy anti-panic, `cargo test --workspace --locked` e
-rustdoc con il compilatore di rust-toolchain.toml, costruisce la wheel abi3 win_amd64 con maturin 1.16.0 e la
-prova installata su CPython 3.14 con scripts/test_wheel.ps1, che esegue
-python/tests da fuori del checkout.
+La CI (`ci.yml`, su push a main e pull request) esegue la stessa qualifica su
+Linux, il gruppo Windows con il wheel abi3 installato su CPython 3.14
+(`scripts/test_wheel.ps1`, che esegue `python/tests` da fuori del checkout) e il
+gate autosufficiente in Docker (`scripts/verify.ps1`, con la build abi3
+riproducibile). I controlli settimanali (`notturno.yml`, anche su avvio
+manuale) misurano coverage, eseguono le campagne fuzz brevi, cargo-deny e
+pip-audit, la politica comune delle dipendenze, smoke e load della campagna
+operativa, i segnali del sistema operativo e i guasti POSIX reali. Le campagne
+lunghe (`lunghe.yml`) si avviano a mano. Il rilascio (`release.yml`) parte dal
+tag `v<versione>` e pubblica solo se CI e controlli settimanali sono verdi
+sul commit del tag.
 
 ## Campagna operativa
 
@@ -186,13 +185,13 @@ Lo script compila il binario in release con la toolchain dei gate
 campaign-out/<data>-<fase>.json e .md. RSS, descriptor e thread si misurano
 solo su Linux; load e soak su altre piattaforme falliscono per misure mancanti
 invece di passare. I report delle esecuzioni reali da conservare vanno in
-campaign/reports. Il workflow Campaign esegue le stesse fasi su runner GitHub.
+campaign/reports. Il job `campagna` dei controlli settimanali esegue smoke e load brevi su runner GitHub; `lunghe.yml` la fase scelta.
 Profili, soglie, criteri e lavoro residuo sono descritti nella
 [roadmap](roadmap.md#campagna-come-codice).
 
 ## Copertura
 
-Il workflow Coverage misura, su pull request, push a main e avvio manuale, tre superfici
+I job `coverage-rust` e `coverage-python` dei controlli settimanali misurano tre superfici
 separate con cargo-llvm-cov 0.9.1 e coverage.py 7.16.1:
 
 - il core Rust (crates/rest-engine-core/src), con i test del workspace;
@@ -227,16 +226,16 @@ Per aggiornare una dipendenza:
 cargo update -p <crate> --precise <versione>
 ~~~
 
-poi allineare il pin in Cargo.toml e far girare il gate completo e il workflow
-Audit. Una versione che dichiara una rust-version oltre la MSRV non si adotta
+poi allineare il pin in Cargo.toml e far girare il gate completo e il job
+`audit` dei controlli settimanali. Una versione che dichiara una rust-version oltre la MSRV non si adotta
 senza un innalzamento esplicito della MSRV.
 
 ## Audit delle dipendenze
 
-Il workflow Audit esegue cargo-deny secondo la policy in deny.toml (advisory,
+Il job `audit` dei controlli settimanali esegue cargo-deny secondo la policy in deny.toml (advisory,
 licenze, sorgenti, wildcard), sul Cargo.lock del workspace e su quello di
-`fuzz/`, e pip-audit sulla toolchain Python fissata dai gate. Gira su pull
-request, push a main, una volta al giorno e su avvio manuale. L'unica
+`fuzz/`, e pip-audit sulla toolchain Python fissata dai gate. Gira ogni
+settimana, su avvio manuale e sul commit di ogni tag di rilascio. L'unica
 eccezione di licenza Ã¨ NCSA per libfuzzer-sys, che esiste solo nel lock di
 `fuzz/`; sul workspace cargo-deny la segnala come eccezione non usata, un
 avviso e non un errore.
@@ -374,8 +373,8 @@ Ogni modifica documentale deve mantenere:
 - esempi coerenti con l'API pubblica;
 - nessun riferimento a file o comandi rimossi.
 
-I gate oggettivi dei commenti e della documentazione girano nel gate Docker
-e nel job Windows di Verify. Si possono eseguire anche senza Rust o la wheel:
+I gate oggettivi dei commenti e della documentazione girano nella qualifica
+(`scripts/qualifica.py`), in locale e in CI. Si possono eseguire anche senza Rust o la wheel:
 
 ~~~powershell
 python scripts/check_comments.py
@@ -394,31 +393,18 @@ Le copie sotto `contracts/upstream/` restano al validatore dei contratti.
 La suite completa degli script usa i pin in
 `scripts/assurance-requirements.txt`.
 
-## Inventari delle prove su ogni PR
+## Self-test degli script
 
-Il job `assurance` di Verify non ha filtri di percorso n? dipendenze da build.
-Esegue tutti i self-test `scripts/test_*.py` e i controlli statici indipendenti,
-proseguendo dopo ciascun fallimento e restituendo un esito rosso finale:
-
-~~~powershell
-python -m pip install -r scripts/assurance-requirements.txt
-python scripts/run_assurance.py
-python scripts/check_assurance.py --inventory
-~~~
-
-`check_assurance.py` confronta i target fuzz con manifest, matrice, guida e
-corpus generato in memoria (anche file extra); gli scenari Rust con i mix dei
-profili, le soglie e le fasi selezionabili; i conteggi delle sonde Rust con le
-fixture adottate; i registri dei pacchetti e delle superfici di coverage con i
-sorgenti; le evidenze di adozione con file e funzioni esistenti; le matrici
-Python con `pyproject.toml`. Controlla anche pin degli strumenti e collegamento
-del proprio runner al job PR. Gli estrattori Rust sono statici e limitati alle
-forme dichiarative correnti: una forma assente o ambigua è un errore.
+Ogni `scripts/test_*.py` e' un gate della qualifica, eseguito come programma
+con la radice del repository sulla via. Gli inventari derivati dai sorgenti
+(`check_assurance.py`) sono stati tolti il 03/12/2026: cio' che va provato lo
+provano i test del prodotto e i controlli statici dichiarati in
+`scripts/piano_gate.py`, non un registro confrontato con il codice.
 
 I report conservati in `campaign/reports` descrivono il commit della loro
-esecuzione: il loro elenco è scoperto dai file, non è una qualifica del codice
-corrente. La qualifica comportamentale resta nei test Rust, SDK e nelle
-campagne. Il controllo offline non compila Rust e non sostituisce quei gate.
+esecuzione: il loro elenco e' scoperto dai file, non e' una qualifica del
+codice corrente. La qualifica comportamentale resta nei test Rust, SDK e nelle
+campagne.
 
 ## Riferimenti
 
@@ -517,46 +503,11 @@ Python senza toolchain dichiara lo skip, mentre il gate Rust resta obbligatorio.
 Il modulo interno nascosto `temporal`, condiviso con la campagna, non appartiene
 alla superficie v1 congelata.
 
-## CI locale derivata dai workflow
+## Qualifica locale
 
-`python scripts/ci_locale.py --piano` stampa JSON senza eseguire i gate.
-Il runner legge tutti i workflow, espande matrici e chiamate locali e conserva
-filtri, needs, condizioni, shell, directory, ambiente, servizi e toolchain.
-Il profilo PR è il sovrainsieme delle PR: i filtri di percorso sono conservati,
-ma non simulano un evento GitHub. Nessun job viene omesso dal piano.
-
-```sh
-python -m pip install -r requirements-ci-locale.txt
-python scripts/ci_locale.py --piano --profilo pr
-python scripts/ci_locale.py --esegui --profilo pr
-```
-
-La struttura e l'interfaccia seguono il runner di data. `--job` seleziona un
-identificatore o una chiave; `--offline` vieta i download riconoscibili;
-`--servizi-live` abilita i comandi live senza predisporre servizi;
-`--timeout` limita i secondi di ogni passo. Qualifica e release sono solo
-piani (`--profilo qualifica` o `--profilo release`), mai pubblicazioni locali.
-Il runner impone `CARGO_BUILD_JOBS=4` e `CARGO_INCREMENTAL=0`.
-
-La mappa dichiarativa `ACTION_MAP` verifica checkout, Python e Rust già
-installati. Cache, trasferimenti di artefatti, attestazioni, action ignote,
-piattaforme diverse, needs non riprodotti e container non predisposti danno
-`NON ESEGUITO` con motivo. Docker verify e ABI3 restano nei workflow e in
-`scripts/verify.ps1`; non equivalgono ai job Windows, audit, coverage o campagne.
-Un passo assente o uno script mancante non può risultare verde.
-
-I checkout aggiuntivi mantengono repository/ref/path del workflow; il checkout
-dei contratti deve coincidere con `contracts/upstream/source.json` e
-`adoption-manifest.json`. Il ref risolto e lo SHA ottenuto sono verificati.
-`CI_LOCALE_SORGENTE_PLENORA_CONTRACTS` può indicare una sorgente locale;
-in offline è necessaria. Il clone separato può scrivere il proprio `.git`,
-mai quello del checkout principale. Nessun checkout aggiuntivo è richiesto
-dai workflow correnti. I comandi che mutano Git sono dichiarati non eseguibili.
-
-Ogni esecuzione conserva in `target/ci-locale/` ricevuta JSON, script e log:
-SHA iniziale/finale, stato dirty, digest delle fonti, comando completo,
-toolchain richiesta, ambiente, servizi, durata ed exit code. `PASS` richiede
-un processo realmente terminato con zero; uno skip esplicito resta
-`NON ESEGUITO`. Exit 1 indica FAIL, 2 incompletezza, 0 tutti i passi PASS.
-Le ricevute non attestano la CI Linux/Windows né l'equivalenza delle immagini
-hosted. I self-test del runner entrano nella discovery assurance già esistente.
+Non esiste un runner che deriva i passi dai workflow: `scripts/qualifica.py`
+e' il piano, e i workflow lo invocano. `python scripts/qualifica.py
+--solo-verifica` conserva in `target/qualifica/<istante>/` il verbale JSON
+(impronta dell'albero prima e dopo, esito di ogni gate, durata, log). Un
+gate che modifica un file versionato rende rosso il verbale. `--rigenera`
+riproduce i soli derivati dichiarati (l'oracolo dei retry).

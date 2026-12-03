@@ -95,7 +95,7 @@ versionato.
 ## Esecuzione
 
 libFuzzer non gira su Windows MSVC: le campagne girano su Linux con il
-nightly e cargo-fuzz fissati in `.github/workflows/fuzz.yml`.
+nightly e cargo-fuzz fissati in `.github/workflows/notturno.yml`.
 
 ```text
 rustup toolchain install nightly-2026-07-21 --profile minimal
@@ -106,8 +106,10 @@ cargo +nightly-2026-07-21 fuzz run response_body \
   -max_total_time=600 -timeout=30 -rss_limit_mb=2048
 ```
 
-La CI controlla formattazione e compilazione dei target su ogni pull
-request e push a `main`, ed esegue la campagna ogni settimana, sulle PR che toccano fuzz e su avvio manuale (vedi `.github/workflows/fuzz.yml`).
+I controlli settimanali (`.github/workflows/notturno.yml`, anche su avvio
+manuale e sul commit di ogni tag di rilascio) controllano formattazione e
+compilazione dei target ed eseguono la campagna di 600 secondi a target;
+`lunghe.yml` la esegue per la durata richiesta.
 Un crash o un timeout rendono rosso il job; i reperti restano come artefatto
 della run. Un reperto riprodotto diventa un test di regressione nel
 workspace principale, accanto al parser che corregge.

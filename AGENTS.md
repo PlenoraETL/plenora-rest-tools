@@ -65,9 +65,9 @@ l'unico posto in cui sono scritte. Sono le stesse delle altre librerie Plenora.
 
 I comandi stanno in [`docs/development.md`](docs/development.md) e nei
 workflow sotto `.github/workflows/`: sono la fonte, e ricopiarli qui li farebbe
-divergere al primo cambiamento. Il gate completo è `scripts/verify.ps1` (lo
-stesso della CI Linux); il job Windows del workflow Verify è parte del gate.
+divergere al primo cambiamento. Il gate completo e' `python scripts/qualifica.py
+--solo-verifica` (lo stesso della CI); il gate Docker `scripts/verify.ps1` e il
+gruppo Windows sono job della stessa CI.
 
-Il piano locale e le ricevute sono descritti in
-[`docs/development.md`](docs/development.md#ci-locale-derivata-dai-workflow);
-`scripts/ci_locale.py --piano` deriva i passi dai workflow senza eseguirli.
+Il verbale della qualifica e' descritto in
+[`docs/development.md`](docs/development.md#qualifica-locale).

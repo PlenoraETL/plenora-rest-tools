@@ -52,7 +52,7 @@ commit; manca l'esecuzione in staging con le configurazioni Plenora (vedi
 | profili di carico per fase | campaign/profiles.json |
 | soglie con motivazione e stato di approvazione | campaign/limits.json |
 | esecuzione locale o su VM | scripts/campaign.sh |
-| esecuzione su runner GitHub | .github/workflows/campaign.yml |
+| esecuzione su runner GitHub | .github/workflows/notturno.yml (smoke e load brevi), lunghe.yml (fase scelta) |
 | report delle esecuzioni realmente avvenute | campaign/reports |
 
 L'harness usa soltanto l'API pubblica (Engine, RuntimeBinding, tipi del
@@ -97,7 +97,7 @@ scripts/campaign.sh soak                      # 4 h (profilo), solo Linux
 scripts/campaign.sh smoke --quick             # prova dell'harness, ~40 s
 ~~~
 
-Il workflow Campaign esegue la fase scelta solo su avvio manuale e carica
+Il workflow `lunghe.yml` esegue la fase scelta solo su avvio manuale e carica
 i report come artefatto. Un job su
 runner GitHub dura al più 6 ore: il workflow rifiuta un soak con più di 330
 minuti di carico, che va eseguito su una macchina dedicata.

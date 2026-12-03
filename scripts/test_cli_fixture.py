@@ -9,7 +9,30 @@ import unittest
 from unittest.mock import patch
 
 import cli_fixture
-from check_assurance import workflows
+import yaml
+
+
+class WorkflowLoader(yaml.BaseLoader):
+    """Chiavi doppie rifiutate: un job ripetuto non deve nascondere il primo."""
+
+
+def _coppie_uniche(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate workflow key")
+        result[key] = value
+    return result
+
+
+WorkflowLoader.add_constructor(
+    yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG,
+    lambda loader, node: _coppie_uniche((loader.construct_object(k), loader.construct_object(v)) for k, v in node.value))
+
+
+def workflows(root):
+    return {p.name: yaml.load(p.read_text(encoding="utf-8"), Loader=WorkflowLoader)
+            for p in sorted((root / ".github/workflows").glob("*.y*ml"))}
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/cli_fixture.py"
@@ -89,12 +112,14 @@ class CliFixtureTests(unittest.TestCase):
         documents = workflows(ROOT)  # repository's duplicate-rejecting YAML reader
         runs = {name: "\n".join(step.get("run", "") for job in workflow["jobs"].values()
                                for step in job.get("steps", [])) for name, workflow in documents.items()}
-        coverage = runs["coverage.yml"]
-        self.assertIn('"$GITHUB_WORKSPACE/scripts/cli_fixture.py" --build --', coverage)
-        self.assertNotIn('realpath "$CARGO_TARGET_DIR', coverage)
-        self.assertIn("cli_fixture.py --build --copy-to", runs["verify.yml"])
-        for name in ("verify.yml", "release.yml"):
+        notturno = runs["notturno.yml"]
+        self.assertIn('"$GITHUB_WORKSPACE/scripts/cli_fixture.py" --build --', notturno)
+        self.assertNotIn('realpath "$CARGO_TARGET_DIR', notturno)
+        self.assertIn("cli_fixture.py --build --copy-to", runs["ci.yml"])
+        for name in ("ci.yml", "release.yml"):
             self.assertIn("-CliBinary ", runs[name])
+        sdk = (ROOT / "scripts/sdk_offline.py").read_text(encoding="utf-8")
+        self.assertIn("'scripts/cli_fixture.py', '--build', '--'", sdk)
         wheel = (ROOT / "scripts/test_wheel.ps1").read_text(encoding="utf-8")
         self.assertIn("--binary $cliPath -- $venvPython -m unittest", wheel)
         for name in ("Dockerfile.release", "Dockerfile.verify"):
