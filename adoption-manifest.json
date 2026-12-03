@@ -11,7 +11,7 @@
       "name": "plenora-rest-core",
       "surface": "rust",
       "version": "0.6.0",
-      "digest": "sha256:2a411fef740aedaee33af1028ba51638f9321a3f88dc5f004175c54a7f54a76b",
+      "digest": "sha256:dd158d1c6f2460698cdb051bebbd455840ffd0b53d881e0c4243f78922cd7275",
       "verification": [
         "powershell -File scripts/release.ps1",
         "cargo test -p plenora-rest-core --test public_surface",
@@ -22,7 +22,7 @@
       "name": "plenora-rest",
       "surface": "python_sdk",
       "version": "0.6.0",
-      "digest": "sha256:c8d073d1a650b19a094a93501faf5bf9c9c90d566c8ae9119209e843a40a5638",
+      "digest": "sha256:7bf8b439a998ac9bde4fc5bcef621bfb15d8c4824aa2a361bf5d53b3700348e3",
       "api_modes": [
         "sync",
         "async"
@@ -36,7 +36,7 @@
       "name": "plenora-rest-linux-x86_64",
       "surface": "cli",
       "version": "0.6.0",
-      "digest": "sha256:965c9667f615b4f8482573faf1468fd7772385d68c5a4cecf79a1a663b5551fe",
+      "digest": "sha256:d00ad15faa12253db31ed2617e6646cd9100209d4d6e7e4df8dae11eab0a4376",
       "verification": [
         "powershell -File scripts/release.ps1",
         "cargo test -p plenora-rest-cli --test cli"
@@ -46,7 +46,7 @@
       "name": "plenora.rest-tools",
       "surface": "runtime",
       "version": "0.6.0",
-      "digest": "sha256:2a411fef740aedaee33af1028ba51638f9321a3f88dc5f004175c54a7f54a76b",
+      "digest": "sha256:dd158d1c6f2460698cdb051bebbd455840ffd0b53d881e0c4243f78922cd7275",
       "verification": [
         "powershell -File scripts/release.ps1",
         "cargo test -p plenora-rest-core --test runtime_binding",
