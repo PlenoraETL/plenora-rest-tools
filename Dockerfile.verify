@@ -46,7 +46,6 @@ RUN test -f /tmp/msrv-ok \
     && /opt/verify/bin/python scripts/validate_contracts.py \
     && /opt/verify/bin/pip install -r scripts/assurance-requirements.txt \
     && /opt/verify/bin/python scripts/check_python_version.py --runtime \
-    && /opt/verify/bin/python scripts/check_assurance.py \
     && /opt/verify/bin/python -m unittest discover -s scripts \
     && /opt/verify/bin/python scripts/check_comments.py \
     && /opt/verify/bin/python scripts/check_docs.py

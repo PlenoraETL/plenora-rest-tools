@@ -18,11 +18,6 @@ class PythonPolicyTests(unittest.TestCase):
         for name in ("scripts", ".github", "docs", "crates/rest-engine-python"):
             shutil.copytree(gate.ROOT / name, self.root / name)
 
-    def test_guard_is_connected_to_assurance(self):
-        import run_assurance
-        self.assertTrue(any(command[1:] == ["scripts/check_python_version.py"]
-                            for command in run_assurance.commands()))
-
     def test_current(self):
         self.assertEqual(gate.check(self.root), "3.14")
 

@@ -1063,9 +1063,9 @@ checksum = "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20"
 
 [[interfaces]]
 crate = "url"
-version = "2.5.8"
+version = "2.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
+checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
 
 [[interfaces]]
 crate = "uuid"
@@ -1979,9 +1979,9 @@ checksum = "f9d839f2a20b0aee515dc581a6172f2321f96cab76c1a38a4c584a194955390e"
 [[references]]
 crate = "cookie"
 line = "0.18"
-version = "0.18.2"
+version = "0.18.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1a373e3602691c3cdea496d2f0ee5935151e6168fe87739483c463db1b2f2f87"
+checksum = "d55f2d6c30eeec7d5c6f98bd4395d4abb1895629eab97ee6522d340623615f8a"
 
 [[references]]
 crate = "cookie_store"
@@ -2583,9 +2583,9 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
 [[references]]
 crate = "form_urlencoded"
 line = "1"
-version = "1.2.2"
+version = "1.2.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
 
 [[references]]
 crate = "fraction"
@@ -4038,9 +4038,9 @@ checksum = "c96395f0a926bc13b1c17622aaddda1ecb55d49c8f1bf9777e4d877800a43f8b"
 [[references]]
 crate = "pin-project-lite"
 line = "0.2"
-version = "0.2.17"
+version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a89322df9ebe1c1578d689c92318e070967d1042b512afbe49518723f4e6d5cd"
+checksum = "f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe"
 
 [[references]]
 crate = "pkcs5"
@@ -5611,9 +5611,9 @@ checksum = "8ecb6da28b8a351d773b68d5825ac39017e680750f980f3a1a85cd8dd28a47c1"
 [[references]]
 crate = "url"
 line = "2"
-version = "2.5.8"
+version = "2.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
+checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
 
 [[references]]
 crate = "utf8_iter"
@@ -15118,50 +15118,6 @@ review_by = "2027-02-13"
 removal = "Rimuovere quando questo arco/identita non viola piu la baseline; migrare il genitore e riqualificare API, target, licenze e SBOM."
 upstream = "Resoconto candidato 14/11 e Cargo.lock congelato in aggiornamento-14-11/candidati; scadenza conservata."
 sample = "plenora-rest-tools"
-
-[[exceptions]]
-repo = "plenora-rest-tools"
-file = "fuzz/Cargo.lock"
-rule = "duplicate"
-crate = "windows-sys"
-version = "0.52.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-parent = "winapi-util@0.1.11"
-parent_source = "registry+https://github.com/rust-lang/crates.io-index"
-detail = "linea incompatibile nel perimetro di famiglia"
-key = "4d8a532bde2f67af22b7d5d9"
-reason = "0.52.0, 0.59.0, 0.60.2, 0.61.2. Intervalli larghi riallineabili; ring 0.52, fs-set-times <0.60 e io-extras <=0.60 impediscono unicità."
-owner = "manutentori plenora-rest-tools"
-id = "E-4d8a532bde2f67af22b7d5d9"
-chain = "winapi-util@0.1.11 -> windows-sys@0.52.0"
-profiles = ["normal", "build", "dev"]
-target = "tutti i target registrati nel lock; attivazione non determinata"
-feature_scope = "lock completo incluse feature opzionali; non autorizza una nuova attivazione"
-review_by = "2027-02-13"
-removal = "Rimuovere quando questo arco/identita non viola piu la baseline; migrare il genitore e riqualificare API, target, licenze e SBOM."
-upstream = "RACCOLTA.md appendici C/E/F; disponibilita successiva non verificata"
-
-[[exceptions]]
-repo = "plenora-rest-tools"
-file = "fuzz/Cargo.lock"
-rule = "duplicate"
-crate = "windows-sys"
-version = "0.52.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-parent = "rustls-platform-verifier@0.7.1"
-parent_source = "registry+https://github.com/rust-lang/crates.io-index"
-detail = "linea incompatibile nel perimetro di famiglia"
-key = "5b7a99d0716ba496be7419e5"
-reason = "0.52.0, 0.59.0, 0.60.2, 0.61.2. Intervalli larghi riallineabili; ring 0.52, fs-set-times <0.60 e io-extras <=0.60 impediscono unicità."
-owner = "manutentori plenora-rest-tools"
-id = "E-5b7a99d0716ba496be7419e5"
-chain = "rustls-platform-verifier@0.7.1 -> windows-sys@0.52.0"
-profiles = ["normal", "build", "dev"]
-target = "tutti i target registrati nel lock; attivazione non determinata"
-feature_scope = "lock completo incluse feature opzionali; non autorizza una nuova attivazione"
-review_by = "2027-02-13"
-removal = "Rimuovere quando questo arco/identita non viola piu la baseline; migrare il genitore e riqualificare API, target, licenze e SBOM."
-upstream = "RACCOLTA.md appendici C/E/F; disponibilita successiva non verificata"
 
 [[exceptions]]
 repo = "plenora-rest-tools"

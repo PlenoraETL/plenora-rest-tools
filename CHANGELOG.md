@@ -6,6 +6,10 @@ release finché una release non viene preparata.
 
 ## Non rilasciato
 
+- Dipendenze: url 2.5.9 (RUSTSEC, stack overflow in `Url::origin()`), cookie 0.18.3
+  (RUSTSEC, nonce ripetuti dopo fork), form_urlencoded 1.2.3, pin-project-lite 0.2.19
+  (0.2.17 ritirata); riferimenti della politica comune aggiornati, via le due eccezioni
+  `windows-sys 0.52.0` del lock fuzz non piu' necessarie.
 - Supporto limitato a Linux e Windows, con errore di compilazione altrove.
 - Copertura e campagne brevi automatiche; campagne operative lunghe su avvio manuale.
 - Processo di famiglia: un solo comando di qualifica
