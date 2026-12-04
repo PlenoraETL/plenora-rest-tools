@@ -520,3 +520,12 @@ e' il piano, e i workflow lo invocano. `python scripts/qualifica.py
 (impronta dell'albero prima e dopo, esito di ogni gate, durata, log). Un
 gate che modifica un file versionato rende rosso il verbale. `--rigenera`
 riproduce i soli derivati dichiarati (l'oracolo dei retry).
+
+## Prova a secco del rilascio
+
+`Rilascio dal tag` parte anche a mano (`workflow_dispatch`, dal ramo scelto):
+stessi job di identita', CI, controlli e costruzione, con la versione del
+workspace al posto del tag. Sul dispatch non si attesta e non si pubblica:
+gli asset composti restano nell'artefatto `prova-a-secco-<versione>` del run.
+E' il modo di provare il percorso di rilascio prima di spingere il tag; un
+rosso qui e' un difetto del processo trovato senza bruciare un tag.
