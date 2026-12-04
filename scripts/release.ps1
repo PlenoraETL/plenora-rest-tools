@@ -2,6 +2,10 @@
 param(
     [string]$SourceDateEpoch = "",
     [switch]$SkipManifestCheck,
+    # Una sola costruzione: la prova di riproducibilita' (due build confrontate)
+    # vive nella prova a secco e nella build doppia di lunghe.yml; sul tag si
+    # costruisce una volta con la stessa immagine e gli stessi flag.
+    [switch]$Singola,
     # Directory holding the Windows abi3 wheel and the Windows CLI executable
     # built and tested by the windows-wheel jobs of the Release workflow. They
     # join the release before the SBOM and SHA256SUMS are produced, so both
@@ -66,19 +70,24 @@ function Invoke-ReproducibleBuild {
 }
 
 Invoke-ReproducibleBuild -Destination $firstBuild.FullName
-Invoke-ReproducibleBuild -Destination $secondBuild.FullName
+if ($Singola) {
+    Copy-Item -Path (Join-Path $firstBuild.FullName "*") -Destination $distribution.FullName
+}
+else {
+    Invoke-ReproducibleBuild -Destination $secondBuild.FullName
 
-$compareArguments = @(
-    $releaseTool,
-    "compare",
-    $firstBuild.FullName,
-    $secondBuild.FullName,
-    "--copy-to",
-    $distribution.FullName
-)
-& $pythonCommand.Source @compareArguments
-if ($LASTEXITCODE -ne 0) {
-    throw "The two release builds are not byte-for-byte reproducible."
+    $compareArguments = @(
+        $releaseTool,
+        "compare",
+        $firstBuild.FullName,
+        $secondBuild.FullName,
+        "--copy-to",
+        $distribution.FullName
+    )
+    & $pythonCommand.Source @compareArguments
+    if ($LASTEXITCODE -ne 0) {
+        throw "The two release builds are not byte-for-byte reproducible."
+    }
 }
 
 if (-not [string]::IsNullOrWhiteSpace($ExtraArtifacts)) {

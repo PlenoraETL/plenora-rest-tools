@@ -275,7 +275,9 @@ pwsh ./scripts/release.ps1
 
 Lo script:
 
-- costruisce crate, wheel e binario CLI Linux due volte senza cache;
+- costruisce crate, wheel e binario CLI Linux due volte senza cache (una
+  sola con `-Singola`, che il rilascio dal tag usa: la doppia costruzione vive
+  nella prova a secco e nel job `riproducibile` di lunghe.yml);
 - confronta nomi e byte degli artefatti (esattamente un .crate, una .whl e
   plenora-rest-linux-x86_64; qualunque altro file Ã¨ un errore);
 - copia il risultato in dist;
