@@ -10085,46 +10085,6 @@ upstream = "RACCOLTA.md appendici C/E/F; disponibilita successiva non verificata
 
 [[exceptions]]
 repo = "plenora-database-tools"
-file = "fuzz/Cargo.lock"
-rule = "reference"
-crate = "generic-array"
-version = "0.14.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-detail = "versione diversa dal riferimento della linea"
-key = "d57d668223a319686229c1bb"
-reason = "crypto-common 0.1.7 impone =0.14.7; il ponte generic-array conserva questa identita. Non forzare 0.14.9."
-owner = "manutentori plenora-database-tools"
-id = "E-d57d668223a319686229c1bb"
-chain = "block-buffer@0.10.4, crypto-common@0.1.7 -> generic-array@0.14.7"
-profiles = ["normal", "build", "dev"]
-target = "tutti i target registrati nel lock; attivazione non determinata"
-feature_scope = "lock completo incluse feature opzionali; non autorizza una nuova attivazione"
-review_by = "2027-02-13"
-removal = "Rimuovere quando questo arco/identita non viola piu la baseline; migrare il genitore e riqualificare API, target, licenze e SBOM."
-upstream = "RACCOLTA.md appendici C/E/F; disponibilita successiva non verificata"
-
-[[exceptions]]
-repo = "plenora-database-tools"
-file = "Cargo.lock"
-rule = "reference"
-crate = "generic-array"
-version = "0.14.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-detail = "versione diversa dal riferimento della linea"
-key = "1a9008a98ef5bef835386774"
-reason = "crypto-common 0.1.7 impone =0.14.7; il ponte generic-array conserva questa identita. Non forzare 0.14.9."
-owner = "manutentori plenora-database-tools"
-id = "E-1a9008a98ef5bef835386774"
-chain = "block-buffer@0.10.4, block-padding@0.3.3, crypto-common@0.1.7, inout@0.1.4 -> generic-array@0.14.7"
-profiles = ["normal", "build", "dev"]
-target = "tutti i target registrati nel lock; attivazione non determinata"
-feature_scope = "lock completo incluse feature opzionali; non autorizza una nuova attivazione"
-review_by = "2027-02-13"
-removal = "Rimuovere quando questo arco/identita non viola piu la baseline; migrare il genitore e riqualificare API, target, licenze e SBOM."
-upstream = "RACCOLTA.md appendici C/E/F; disponibilita successiva non verificata"
-
-[[exceptions]]
-repo = "plenora-database-tools"
 file = "Cargo.lock"
 rule = "duplicate"
 crate = "getrandom"
@@ -15773,6 +15733,24 @@ source = "path:vendor/rstar-0.12.2-heapless"
 manifest_sha256 = "985f64c3b6f7f6e59331e3b8b49f85d080257b7b1e850780bff237546a0983ae"
 provenance = "vendor/rstar-0.12.2-heapless/PROVENANCE.md; fork di famiglia per usare heapless 0.9.4 corretto mantenendo API e algoritmi rstar 0.12.2"
 removal = "quando rstar pubblica una versione con heapless corretta"
+
+[[forks]]
+repo = "plenora-database-tools"
+crate = "mysql_async"
+version = "0.37.1"
+source = "path:vendor/mysql_async"
+manifest_sha256 = "5f83a9d257184469c3c9f61f5ccd94d1a66527faa26e834d0937e11c43cb6dd3"
+provenance = "Fork gia presente nel checkout database 33724c15; qualifica tutti driver 2026-11-19"
+removal = "Release upstream equivalente e riqualifica MySQL/MariaDB"
+
+[[forks]]
+repo = "plenora-database-tools"
+crate = "mysql_common"
+version = "0.37.3"
+source = "path:vendor/mysql_common"
+manifest_sha256 = "1e5ee6e13e04c9539575c859a55f6f8c3ebd7aa63ab70f8da8655cbb9e5ea854"
+provenance = "Fork gia presente nel checkout database 33724c15; qualifica tutti driver 2026-11-19"
+removal = "Release upstream equivalente e riqualifica MySQL/MariaDB"
 
 [[references]]
 crate = "typed-path"
