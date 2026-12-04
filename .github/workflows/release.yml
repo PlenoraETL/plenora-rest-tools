@@ -190,6 +190,8 @@ jobs:
         path: ${{ runner.temp }}/windows-extra
     - name: Due build confrontate, wheel e CLI Windows aggiunti, SBOM
       shell: pwsh
+      env:
+        PROVA_A_SECCO: ${{ github.event_name == 'workflow_dispatch' }}
       run: ./scripts/release.ps1 -ExtraArtifacts "${{ runner.temp }}/windows-extra" ${{ github.event_name == 'push' && '-Singola' || '' }}
     - name: Attestazione della provenienza
       if: github.event_name == 'push'

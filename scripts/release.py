@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
@@ -402,11 +403,18 @@ def check_manifest(directory: Path) -> None:
         if actual != expected:
             mismatched.append(surface)
     if mismatched:
-        fail(
+        message = (
             "adoption manifest digests differ from the release artifacts for "
             + ", ".join(mismatched)
             + ": commit the built digests, then tag"
         )
+        # A dry run (workflow_dispatch) exercises the release machinery on a
+        # commit nobody tagged yet: stale digests are the expected finding,
+        # reported with the values to commit. On a tag the mismatch stays fatal.
+        if os.environ.get("PROVA_A_SECCO") == "true":
+            print("prova a secco: " + message)
+            return
+        fail(message)
     print("adoption manifest digests match the release artifacts")
 
 
