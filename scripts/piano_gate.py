@@ -38,8 +38,8 @@ STATIC = [
 # Rinvii per ambiente: toolchain nightly, Docker, matrici e campagne restano nei workflow.
 AMBIENTI_CI = (
     '.github/workflows/ci.yml:qualifica[0]',
-    '.github/workflows/ci.yml:windows[0]',
-    '.github/workflows/ci.yml:windows-abi3[0]',
+    '.github/workflows/notturno.yml:windows[0]',
+    '.github/workflows/notturno.yml:windows-abi3[0]',
     '.github/workflows/ci.yml:docker[0]',
     '.github/workflows/notturno.yml:coverage-rust[0]',
     '.github/workflows/notturno.yml:coverage-python[0]',

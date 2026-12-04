@@ -34,13 +34,43 @@ jobs:
         test -z "$(git status --porcelain)"
         echo "revisione=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
         echo "versione=${version}" >> "$GITHUB_OUTPUT"
-  ci:
+  verdi:
+    # Riuso delle corse verdi (regola di famiglia del 05/12/2026): se CI e
+    # notturno hanno gia' concluso con successo sullo stesso SHA del candidato,
+    # il rilascio non li ripete e costruisce soltanto. Lo SHA e' l'identita':
+    # stesso commit, stessi workflow, stesso esito.
     needs: identita
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      ci: ${{ steps.corse.outputs.ci }}
+      notturno: ${{ steps.corse.outputs.notturno }}
+    steps:
+    - id: corse
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SHA: ${{ needs.identita.outputs.revisione }}
+      run: |
+        verde() {
+          n="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/$1/runs?head_sha=${SHA}&status=success&per_page=1" --jq '.total_count' 2>/dev/null || echo 0)"
+          if [ "${n:-0}" -gt 0 ]; then echo true; else echo false; fi
+        }
+        ci="$(verde ci.yml)"
+        notturno="$(verde notturno.yml)"
+        echo "corse verdi su ${SHA}: ci=${ci} notturno=${notturno}"
+        echo "ci=${ci}" >> "$GITHUB_OUTPUT"
+        echo "notturno=${notturno}" >> "$GITHUB_OUTPUT"
+  ci:
+    needs: [identita, verdi]
+    if: needs.verdi.outputs.ci != 'true'
     uses: ./.github/workflows/ci.yml
     with:
       candidate_sha: ${{ needs.identita.outputs.revisione }}
   notturno:
-    needs: identita
+    needs: [identita, verdi]
+    if: needs.verdi.outputs.notturno != 'true'
     permissions:
       contents: read
       actions: read
@@ -126,6 +156,9 @@ jobs:
   github-release:
     name: release GitHub riproducibile
     needs: [identita, ci, notturno, windows-abi3]
+    # ci e notturno possono essere stati riusati (skipped): tutto il resto deve
+    # essere verde, e niente puo' essere fallito o annullato.
+    if: ${{ !cancelled() && needs.ci.result != 'failure' && needs.ci.result != 'cancelled' && needs.notturno.result != 'failure' && needs.notturno.result != 'cancelled' && needs.identita.result == 'success' && needs.windows-abi3.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:

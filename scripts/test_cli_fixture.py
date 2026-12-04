@@ -115,8 +115,11 @@ class CliFixtureTests(unittest.TestCase):
         notturno = runs["notturno.yml"]
         self.assertIn('"$GITHUB_WORKSPACE/scripts/cli_fixture.py" --build --', notturno)
         self.assertNotIn('realpath "$CARGO_TARGET_DIR', notturno)
-        self.assertIn("cli_fixture.py --build --copy-to", runs["ci.yml"])
-        for name in ("ci.yml", "release.yml"):
+        # Il wheel Windows e la sua CLI si costruiscono nel notturno e nel
+        # rilascio, non a ogni CI di PR (regola di famiglia del 05/12/2026).
+        self.assertIn("cli_fixture.py --build --copy-to", notturno)
+        self.assertNotIn("cli_fixture.py", runs["ci.yml"])
+        for name in ("notturno.yml", "release.yml"):
             self.assertIn("-CliBinary ", runs[name])
         sdk = (ROOT / "scripts/sdk_offline.py").read_text(encoding="utf-8")
         self.assertIn("'scripts/cli_fixture.py', '--build', '--'", sdk)
